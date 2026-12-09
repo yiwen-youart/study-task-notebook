@@ -14,4 +14,23 @@ if ! cmp -s requirements.txt .venv/study-installed.txt; then
   .venv/bin/python -m pip install -r requirements.txt
   cp requirements.txt .venv/study-installed.txt
 fi
+# macOS 的系统服务有时会占用 5000。双击时选择本机可用端口。
+if (( $# == 0 )); then
+  port=$(.venv/bin/python - <<'PY_PORT'
+import errno
+import socket
+
+with socket.socket() as probe:
+    for port in (5000, 5050, 0):
+        try:
+            probe.bind(("127.0.0.1", port))
+            break
+        except OSError as error:
+            if error.errno != errno.EADDRINUSE:
+                raise
+    print(probe.getsockname()[1])
+PY_PORT
+)
+  set -- --port "$port"
+fi
 exec .venv/bin/python run.py "$@"
