@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% from 'macros.html' import new_link, course_options, state with context %}
+{% block body %}
+  <div class="heading">
+    <div>
+      <p class="eyebrow">{{ g.today.strftime("%Y 年 %m 月 %d 日") }}</p>
+      <h1>学习概览</h1>
+    </div>
+    {{ new_link('tasks','新建任务',request.full_path) }}
+  </div>
+  <form class="scope" method="get">
+    <label>
+      课程范围
+      <select name="course_id">{{ course_options(courses,request.args.get('course_id'),'全部课程') }}</select></label><button class="secondary">查看</button>
+  </form>
+  <section class="metrics" aria-label="任务统计">
+    <div class="stat primary">
+      <span>任务完成率</span><strong>{{ summary.percent }}<small>%</small></strong><progress max="100"
+                                                                                        value="{{ summary.percent }}"
+                                                                                        aria-label="任务完成率"></progress>
+    </div>
+    <div class="stat"><span>全部任务</span><strong>{{ summary.total }}</strong><small>待开始 {{ summary.todo }} · 进行中 {{ summary.doing }}</small></div>
+    <div class="stat"><span>已完成</span><strong>{{ summary.done }}</strong></div>
+    <div class="stat"><span>逾期未完成</span><strong class="late">{{ summary.overdue }}</strong></div>
+  </section>
+  <section class="panel">
+    <div class="sectionhead">
+      <div>
+        <h2>即将到期 <span class="count">{{ summary.soon }}</span></h2>
+        <p>今天至 {{ filters.due_to }} 截止的未完成任务</p>
+      </div>
+      <a href="{{ url_for('tasks', **filters) }}">查看列表 →</a>
+    </div>
+    {% for t in upcoming %}<div class="row"><div><a class="itemtitle"
+                                                    href="{{ url_for('tasks_detail', record_id=t.id) }}">{{ t.title }}</a><small>{{ names[t.course_id] }}</small></div><span>{{ t.due_date }}　{{ state(t,g.today) }}</span></div>{% else %}
+      <div class="empty">{% if not courses %}先<a href="{{ url_for('courses_new',back='/') }}">新建一门课程</a>，再把作业和参考资料放进去。{% elif not summary.total %}暂无任务。<a href="{{ url_for('tasks_new',course_id=filters.get('course_id',''),back=request.full_path) }}">添加第一项任务</a>{% else %}当前课程范围内没有即将到期的任务。{% endif %}</div>{% endfor %}</section>
+{% endblock %}

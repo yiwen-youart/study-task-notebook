@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{% block title %}学习概览{% endblock %} · 学习手记</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script defer src="{{ url_for('static', filename='forms.js') }}"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a class="brand" href="/"><span class="mark" aria-hidden="true">习</span>学习手记</a>
+        <nav aria-label="主导航">
+          {% for key,label in [('dashboard','学习概览'),('courses','课程管理'),('tasks','学习任务'),('resources','学习资料')] %}
+            <a href="{{ url_for(key) }}"
+               {% if (request.endpoint or '').split('_')[0]==key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav></div></header>
+        <main>{% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+          {% block body %}{% endblock %}
+        </main>
+      </body>
+    </html>

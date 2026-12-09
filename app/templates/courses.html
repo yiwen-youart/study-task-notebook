@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from 'macros.html' import new_link,delete_button with context %}{% block title %}课程管理{% endblock %}
+{% block body %}<div class="heading"><div><p class="eyebrow">我的学期</p><h1>课程管理</h1></div>{{ new_link('courses','新建课程',request.path) }}</div>
+  <div class="coursegrid">{% for c in courses %}<article class="panel course"><small>{{ c.semester }}</small><h2>{{ c.name }}</h2>
+    {% if c.teacher %}<p>任课教师　{{ c.teacher }}</p>{% endif %}{% if c.description %}<p class="note">{{ c.description }}</p>{% endif %}
+    <div class="actions">
+      <a href="{{ url_for('tasks', course_id=c.id) }}">任务</a><a href="{{ url_for('resources',course_id=c.id) }}">资料</a>
+      <a href="{{ url_for('courses_edit',record_id=c.id,back=request.path) }}">编辑</a>{{ delete_button('courses',c.id) }}
+    </div>
+    </article>
+  {% else %}<div class="panel empty">暂无课程。先新建课程，就可以按课程整理任务和资料。</div>{% endfor %}</div>{% endblock %}

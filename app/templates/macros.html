@@ -1,0 +1,17 @@
+{% macro token() %}
+  <input type="hidden" name="csrf" value="{{ session.token }}">
+{% endmacro %}
+{% macro delete_button(table,id) %}
+  <form class="inline delete"
+        method="post"
+        action="{{ url_for(table+'_delete', record_id=id) }}"
+        data-confirm="确认删除这条{{ nouns[table] }}吗？{% if table=='tasks' %}关联资料将保留在课程中。{% endif %}">
+    {{ token() }}<button class="text danger" type="submit">删除</button>
+  </form>
+{% endmacro %}
+{% macro new_link(table,label,back) %}<a class="btn"
+                                         href="{{ url_for(table+'_new', back=back) }}">＋ {{ label }}</a>{% endmacro %}
+{% macro course_options(courses,selected,placeholder) %}<option value="">{{ placeholder }}</option>{% for c in courses %}<option value="{{ c.id }}"
+                                                                                                                                 {% if c.id|string == selected|string %}selected{% endif %}>{{ c.name }} · {{ c.semester }}</option>{% endfor %}{% endmacro %}
+{% macro choices(items,selected) %}{% for value,label in items.items() %}<option value="{{ value }}" {% if value==selected %}selected{% endif %}>{{ label }}</option>{% endfor %}{% endmacro %}
+{% macro state(task,today) %}<span class="pill {{ task.status }}">{{ statuses[task.status] }}</span>{% if task.is_overdue(today) %} <span class="late">已逾期</span>{% endif %}{% endmacro %}

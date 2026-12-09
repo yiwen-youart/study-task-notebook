@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% from 'macros.html' import token,choices,state,delete_button with context %}
+{% block title %}{{ item.title }}{% endblock %}{% block body %}
+<a href="{{ url_for(table, course_id=course.id) }}">← {{ course.name }}的{{ nouns[table] }}</a>
+<div class="heading">
+  <div>
+    <p class="eyebrow">{{ course.semester }} · {{ course.name }}</p>
+    <h1>{{ item.title }}</h1>
+  </div>
+  <a class="btn secondary"
+     href="{{ url_for(table+'_edit',record_id=item.id,back=request.path) }}">编辑{{ nouns[table] }}</a>
+</div>
+{% if table=="tasks" %}<section class="panel"><div class="sectionhead"><h2>任务详情</h2>{{ state(item,g.today) }}</div><dl><dt>截止日期</dt><dd>{{ item.due_date }}</dd><dt>优先级</dt><dd>{{ priorities[item.priority] }}</dd>
+  {% if item.completed_at %}<dt>完成时间</dt><dd>{{ item.completed_at[:19]|replace('T', ' ') }}</dd>{% endif %}
+  <dt>任务说明</dt>
+  <dd class="note">
+    {{ item.description or '尚未填写' }}
+  </dd>
+  </dl>
+  <form class="scope"
+        action="{{ url_for('task_status',record_id=item.id) }}"
+        method="post">
+    {{ token() }}<label>更新状态
+    <select name="status">{{ choices(statuses,item.status) }}</select></label><button>保存状态</button>
+  </form>
+  </section>
+  <section class="panel">
+    <div class="sectionhead">
+      <h2>关联资料</h2>
+      <a href="{{ url_for('resources_new',course_id=course.id,task_id=item.id,back=request.path) }}">＋ 添加资料</a>
+    </div>
+  {% for r in attached %}<div class="row"><a href="{{ url_for('resources_detail',record_id=r.id) }}">{{ r.title }}</a><small>{{ kinds[r.kind] }}</small></div>{% else %}<p>还没有关联资料。</p>{% endfor %}</section>
+{% else %}<section class="panel"><div class="sectionhead"><h2>{{ kinds[item.kind] }}</h2>{% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">打开网页 ↗</a>{% endif %}</div>
+  {% if item.url %}<p>{{ item.url }}</p>{% endif %}<p class="note">{{ item.note or '尚未添加笔记' }}</p><p>关联任务　{% if task %}<a href="{{ url_for('tasks_detail',record_id=task.id) }}">{{ task.title }}</a>{% else %}无{% endif %}</p></section>{% endif %}
+{{ delete_button(table,item.id) }}{% endblock %}

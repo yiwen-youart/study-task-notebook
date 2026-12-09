@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% from 'macros.html' import token,course_options,choices with context %}
+{% set heading = ('编辑' if item else '新建')+nouns[table] %}{% block title %}{{ heading }}{% endblock %}
+{% block body %}<a href="{{ back }}">← 返回</a><div class="heading"><h1>{{ heading }}</h1></div>
+{% if table!="courses" and not courses %}<div class="panel empty">请先<a href="{{ url_for('courses_new',back=request.full_path) }}">新建课程</a>，再添加{{ nouns[table] }}。</div>
+{% else %}<form method="post" class="panel entry">{{ token() }}<input type="hidden" name="back" value="{{ back }}">
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+{% if table=="courses" %}<label>课程名称 *<input required
+                                             name="name"
+                                             maxlength="50"
+                                             value="{{ values.get('name', '') }}"></label>
+  <label>
+    学期 *<input required
+               name="semester"
+               maxlength="20"
+               placeholder="例如 2026-2027-1"
+               value="{{ values.get('semester', '') }}">
+  </label>
+  <label>
+    教师姓名<input name="teacher" maxlength="50" value="{{ values.get('teacher', '') }}">
+  </label>
+  <label>
+    课程说明<textarea name="description" maxlength="500">{{ values.get('description','') }}</textarea>
+  </label>
+{% else %}<label>所属课程 *<select name="course_id" required {% if item %}disabled{% endif %}>{{ course_options(courses,item.course_id if item else values.get('course_id'),'选择课程') }}</select></label>
+  {% if item %}<input type="hidden" name="course_id" value="{{ item.course_id }}">{% endif %}
+  <label>
+    {{ '任务名称' if table=='tasks' else '资料标题' }} *<input required
+                                                       name="title"
+                                                       maxlength="100"
+                                                       value="{{ values.get('title', '') }}">
+  </label>
+  {% if table=="tasks" %}<label>截止日期 *<input required
+                                             type="date"
+                                             name="due_date"
+                                             value="{{ values.get('due_date', '') }}"></label>
+    <label>
+      优先级<select name="priority">{{ choices(priorities,values.get('priority','normal')) }}</select>
+    </label>
+    <label>
+      任务说明<textarea name="description" maxlength="2000">{{ values.get('description','') }}</textarea>
+    </label>
+  {% else %}<label>资料类型 *<select name="kind">{{ choices(kinds,values.get('kind','note')) }}</select></label>
+    <label id="url-label">
+      网页链接 *<input name="url"
+                   type="url"
+                   maxlength="2048"
+                   value="{{ values.get('url') or '' }}"
+                   placeholder="https://">
+    </label>
+    <label>
+      <span id="note-label">笔记</span><textarea name="note" maxlength="5000">{{ values.get('note','') }}</textarea>
+    </label>
+    <label>关联任务<select name="task_id"><option value="">仅归属课程</option>{% for t in options %}<option value="{{ t.id }}"
+                                                                                                   data-course="{{ t.course_id }}"
+                                                                                                   {% if t.id|string==values.get('task_id')|string %}selected{% endif %}>{{ t.title }}</option>{% endfor %}</select></label>
+  {% endif %}{% endif %}<div class="actions"><button>保存{{ nouns[table] }}</button><a href="{{ back }}">取消</a></div></form>{% endif %}{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% from 'macros.html' import new_link,course_options,choices,state with context %}
+{% block title %}学习{{ nouns[table] }}{% endblock %}{% block body %}{% set is_task = table=='tasks' %}
+<div class="heading">
+  <h1>学习{{ nouns[table] }}</h1>
+  {{ new_link(table,'新建'+nouns[table],request.full_path) }}
+</div>
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}<form class="filters panel" method="get"><label>关键词<input name="q"
+                                                                                                                                maxlength="100"
+                                                                                                                                value="{{ args.get('q', '') }}"
+                                                                                                                                placeholder="按名称查找"></label>
+<label>
+  课程<select name="course_id">{{ course_options(courses,args.get('course_id'),'全部课程') }}</select>
+</label>
+{% if is_task %}<label>状态<select name="status"><option value="">全部状态</option><option value="unfinished"
+                                                                                     {% if args.get('status')=='unfinished' %}selected{% endif %}>未完成</option>{{ choices(statuses,args.get('status')) }}</select></label>
+<label>
+  优先级<select name="priority">
+  <option value="">全部优先级</option>
+  {{ choices(priorities,args.get('priority')) }}
+  </select>
+</label>
+<label>
+  截止日期从<input type="date" name="due_from" value="{{ args.get('due_from', '') }}">
+</label>
+<label>
+  到<input type="date" name="due_to" value="{{ args.get('due_to', '') }}">
+</label>
+{% else %}<label>类型<select name="kind"><option value="">全部类型</option>{{ choices(kinds,args.get('kind')) }}</select></label>{% endif %}
+<div class="actions">
+  <button>筛选</button><a href="{{ url_for(table) }}">清除</a>
+</div>
+</form>
+<section class="panel">
+  <div class="sectionhead">
+    <h2>查询结果</h2>
+    <small>共 {{ total }} 条</small>
+  </div>
+  {% for item in items %}<div class="row"><div><a class="itemtitle"
+                                                  href="{{ url_for(table+'_detail',record_id=item.id) }}">{{ item.title }}</a><small>{{ names[item.course_id] }}{% if is_task %} · {{ priorities[item.priority] }}优先级{% endif %}</small></div>
+  <div>{% if is_task %}{{ item.due_date }}　{{ state(item,g.today) }}{% else %}{{ kinds[item.kind] }}{% endif %}</div></div>{% else %}<p class="empty">本页没有匹配记录。可以调整筛选条件或<a href="{{ url_for(table+'_new',back=request.full_path) }}">新建{{ nouns[table] }}</a>。</p>{% endfor %}
+<div class="pager">{% if page>1 %}<a href="{{ url_for(table,page=page-1,**args) }}">← 上一页</a>{% endif %} 第 {{ page }} 页 {% if page*20<total %}<a href="{{ url_for(table,page=page+1,**args) }}">下一页 →</a>{% endif %}</div></section>{% endblock %}
